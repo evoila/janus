@@ -19,6 +19,8 @@ jobs:
       code: ${{ steps.filter.outputs.code }}
       image-jre: ${{ steps.filter.outputs.image-jre }}
       image-native: ${{ steps.filter.outputs.image-native }}
+      dockerfile-jre: ${{ steps.filter.outputs.dockerfile-jre }}
+      dockerfile-native: ${{ steps.filter.outputs.dockerfile-native }}
 
     steps:
     - name: Filter changed paths
@@ -38,6 +40,11 @@ jobs:
             - 'Dockerfile'
           image-native:
             - *code
+            - 'Dockerfile.native-build'
+          # arm64 is only built when a Dockerfile changes; JVM code builds the same on both platforms
+          dockerfile-jre:
+            - 'Dockerfile'
+          dockerfile-native:
             - 'Dockerfile.native-build'
 
   lint:
@@ -104,6 +111,10 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v6
 
+    - name: Set up QEMU
+      if: needs.changes.outputs.dockerfile-jre == 'true'
+      uses: docker/setup-qemu-action@v3
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 
@@ -113,14 +124,18 @@ jobs:
         context: .
         file: ./Dockerfile
         push: false
-        platforms: linux/amd64
+        platforms: ${{ needs.changes.outputs.dockerfile-jre == 'true' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
         cache-from: type=gha,scope=jre
 
   image-native:
-    name: Image (Native)
+    name: Image (Native, ${{ matrix.platform }})
     needs: changes
     if: needs.changes.outputs.image-native == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.dockerfile-native == 'true' && '[{"platform":"linux/amd64","runner":"ubuntu-24.04","pair":"linux-amd64"},{"platform":"linux/arm64","runner":"ubuntu-24.04-arm","pair":"linux-arm64"}]' || '[{"platform":"linux/amd64","runner":"ubuntu-24.04","pair":"linux-amd64"}]') }}
 
     steps:
     - name: Checkout repository
@@ -135,5 +150,5 @@ jobs:
         context: .
         file: ./Dockerfile.native-build
         push: false
-        platforms: linux/amd64
-        cache-from: type=gha,scope=native
+        platforms: ${{ matrix.platform }}
+        cache-from: type=gha,scope=native-${{ matrix.pair }}
