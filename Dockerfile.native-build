@@ -3,7 +3,7 @@
 FROM ghcr.io/graalvm/native-image-community:25 AS builder
 
 # Install Maven
-RUN microdnf install -y maven
+RUN microdnf install -y maven && microdnf clean all
 
 # Set working directory
 WORKDIR /app
@@ -26,7 +26,7 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/*
 
 # Create a non-root user
-RUN groupadd -r janus && useradd -r -g janus janus
+RUN groupadd -r -g 10001 janus && useradd -r -u 10001 -g janus janus
 
 # Create application directory
 WORKDIR /app
@@ -39,7 +39,7 @@ RUN chmod +x /app/janus && \
     chown janus:janus /app/janus
 
 # Switch to non-root user
-USER janus
+USER 10001:10001
 
 # Application port and management (actuator) port
 EXPOSE 8080 9090

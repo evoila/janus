@@ -1,0 +1,6 @@
+# Package versions from apt/dnf are not pinned
+# Ubuntu and Fedora drop old versions from their archives, so pins
+# break builds, and Renovate can't update them. The base images are pinned instead.
+ignored:
+  - DL3008 # apt-get install without versions
+  - DL3041 # dnf install without versions
