@@ -28,19 +28,21 @@ jobs:
       id: filter
       with:
         filters: |
-          code: &code
+          code:
             - 'src/**'
             - 'pom.xml'
             - '.mvn/**'
             - 'mvnw'
             - 'mvnw.cmd'
             - '.github/workflows/ci.yml'
+          # Image checks only for Dockerfile changes: code is covered by Tests, and the image builds
+          # download everything from Maven Central, which rate-limits the runners
           image-jre:
-            - *code
             - 'Dockerfile'
+            - '.github/workflows/ci.yml'
           image-native:
-            - *code
             - 'Dockerfile.native-build'
+            - '.github/workflows/ci.yml'
           # arm64 is only built when a Dockerfile changes; JVM code builds the same on both platforms
           dockerfile-jre:
             - 'Dockerfile'
