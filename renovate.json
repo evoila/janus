@@ -20,6 +20,12 @@
       "semanticCommitScope": null
     },
     {
+      "description": "Mockito is imported as a BOM but only used in tests: keep it out of the changelog",
+      "matchPackageNames": ["org.mockito:*"],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps"
+    },
+    {
       "description": "Spring Boot: the group also contains its Maven plugin, keep it in 'Dependencies'",
       "matchPackageNames": ["org.springframework.boot:*"],
       "semanticCommitType": "deps",

@@ -26,6 +26,7 @@
         <java.version>25</java.version>
         <spring.boot.version>4.0.2</spring.boot.version>
         <lombok.version>1.18.42</lombok.version>
+        <mockito.version>5.20.0</mockito.version>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -34,6 +35,15 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Before the Spring Boot BOM so it wins: the Surefire Mockito agent uses the same ${mockito.version} -->
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>${mockito.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -259,19 +269,6 @@
                 </executions>
             </plugin>
 
-            <plugin>
-                <!-- Sets ${org.mockito:mockito-core:jar} to the Mockito JAR that is actually resolved (version from the Spring Boot BOM) -->
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.11.0</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>properties</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
             <!-- Surefire Plugin with Mockito Agent -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -282,7 +279,7 @@
                         @{argLine}
                         -XX:+EnableDynamicAgentLoading
                         -Xshare:off
-                        -javaagent:${org.mockito:mockito-core:jar}
+                        -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
                     </argLine>
                 </configuration>
             </plugin>
