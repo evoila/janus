@@ -46,6 +46,17 @@ Janus uses [semantic versioning](https://semver.org/). The following tags are av
 Each tag also exists with a `-jre` suffix (e.g. `0.1.0-jre`) for the JVM image; the tags above are the GraalVM
 native image. Images are only built for releases, not for every commit on `main`.
 
+## ⬆️ Upgrading
+
+### To 0.2.0
+
+- **Actuator moved to a separate management port (breaking):** the actuator endpoints (health, Prometheus
+  metrics, info, loggers) are now served on `MANAGEMENT_PORT` (default `9090`) instead of the application port
+  `8080`. Point Kubernetes probes, Prometheus scrape configs and health checks at port `9090`, or set
+  `MANAGEMENT_PORT`. Deployments that already use port `9090` for these need no change.
+- **Images run as a non-root user:** both images now run as UID/GID `10001`. Before, the JRE image ran as root
+  and the native image as a named user. Deployments that set `runAsUser` are not affected.
+
 ## 🏗️ Architecture
 
 ![Architecture](docs/arch.png)
