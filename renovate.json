@@ -1,6 +1,29 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    ":semanticCommits"
+  ],
+  "packageRules": [
+    {
+      "description": "What ships in the image: own 'Dependencies' changelog section and a patch release (release-please type 'deps'). Everything else stays chore(deps).",
+      "matchManagers": ["maven"],
+      "matchDepTypes": ["compile", "runtime", "import"],
+      "semanticCommitType": "deps",
+      "semanticCommitScope": null
+    },
+    {
+      "description": "Runtime base image (final stage of Dockerfile and Dockerfile.native-build)",
+      "matchManagers": ["dockerfile"],
+      "matchDepTypes": ["final"],
+      "semanticCommitType": "deps",
+      "semanticCommitScope": null
+    },
+    {
+      "description": "Spring Boot: the group also contains its Maven plugin, keep it in 'Dependencies'",
+      "matchPackageNames": ["org.springframework.boot:*"],
+      "semanticCommitType": "deps",
+      "semanticCommitScope": null
+    }
   ]
 }
