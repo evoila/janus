@@ -35,6 +35,15 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Before the Spring Boot BOM so it wins: the Surefire Mockito agent uses the same ${mockito.version} -->
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>${mockito.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
