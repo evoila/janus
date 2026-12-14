@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [ main ]
+  push:
+    branches: [ main ]
 
 permissions:
   contents: read
@@ -23,6 +25,10 @@ jobs:
       dockerfile-native: ${{ steps.filter.outputs.dockerfile-native }}
 
     steps:
+    - name: Checkout repository
+      if: github.event_name == 'push'
+      uses: actions/checkout@v6
+
     - name: Filter changed paths
       uses: dorny/paths-filter@v4
       id: filter
@@ -65,11 +71,13 @@ jobs:
         distribution: temurin
         java-version: 25
 
-    - name: Cache Maven dependencies
-      uses: actions/cache@v6
+    - name: Restore Maven dependencies and distribution
+      uses: actions/cache/restore@v6
       with:
-        path: ~/.m2/repository
-        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
         restore-keys: ${{ runner.os }}-maven-
 
     - name: Check code style (Google Java Format)
@@ -91,11 +99,13 @@ jobs:
         distribution: temurin
         java-version: 25
 
-    - name: Cache Maven dependencies
+    - name: Cache Maven dependencies and distribution
       uses: actions/cache@v6
       with:
-        path: ~/.m2/repository
-        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
         restore-keys: ${{ runner.os }}-maven-
 
     - name: Run tests
