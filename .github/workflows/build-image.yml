@@ -1,28 +1,45 @@
 name: Build and Push Images
 
 on:
-  push:
-    branches: [main, develop]
-    tags: [ 'v*' ]
-  release:
-    types: [published]
-  # From release-please.yml when a release is created (its GITHUB_TOKEN tag push does not trigger this workflow)
   workflow_call:
     inputs:
       ref:
-        description: Tag to build, e.g. v1.2.3
+        description: Release tag to build, e.g. v1.2.3
         type: string
         required: true
-      version:
-        description: Version without the v, e.g. 1.2.3
+  # Rebuild an existing release, e.g. after a failed build
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Release tag to build, e.g. v1.2.3
         type: string
         required: true
+      latest:
+        description: Also move the latest tags (only when rebuilding the newest release)
+        type: boolean
+        default: false
+
+permissions: {}
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
 
 jobs:
+  check:
+    name: Check Release Tag
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Check that the ref is a release tag
+      env:
+        REF: ${{ inputs.ref }}
+      run: |
+        if [[ ! "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+          echo "::error::'$REF' is not a release tag (vX.Y.Z)"
+          exit 1
+        fi
+
   build-native:
+    needs: check
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -32,7 +49,7 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v6
       with:
-        ref: ${{ inputs.ref || github.ref }}
+        ref: ${{ inputs.ref }}
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
@@ -49,13 +66,13 @@ jobs:
       uses: docker/metadata-action@v5
       with:
         images: ${{ env.IMAGE_NAME }}
+        # latest (auto: stable versions only), except for a manual rebuild of an older release
+        flavor: |
+          latest=${{ (github.event_name != 'workflow_dispatch' || inputs.latest) && 'auto' || 'false' }}
         tags: |
-          type=ref,event=branch
-          type=semver,pattern={{version}},value=${{ inputs.version }}
-          type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }}
-          type=semver,pattern={{major}},value=${{ inputs.version }}
-          type=raw,value=latest,enable={{is_default_branch}}
-          type=sha
+          type=semver,pattern={{version}},value=${{ inputs.ref }}
+          type=semver,pattern={{major}}.{{minor}},value=${{ inputs.ref }}
+          type=semver,pattern={{major}},value=${{ inputs.ref }},enable=${{ !startsWith(inputs.ref, 'v0.') }}
 
     - name: Build and push native image
       uses: docker/build-push-action@v6
@@ -66,8 +83,8 @@ jobs:
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
         platforms: linux/amd64
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+        cache-from: type=gha,scope=native
+        cache-to: type=gha,mode=max,scope=native
         build-args: |
           BUILDKIT_INLINE_CACHE=1
 
@@ -88,6 +105,7 @@ jobs:
 
   build-jre:
     name: Build and Push JRE Image
+    needs: check
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -97,7 +115,7 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v6
       with:
-        ref: ${{ inputs.ref || github.ref }}
+        ref: ${{ inputs.ref }}
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
@@ -115,14 +133,12 @@ jobs:
       with:
         images: ${{ env.IMAGE_NAME }}
         flavor: |
+          latest=${{ (github.event_name != 'workflow_dispatch' || inputs.latest) && 'auto' || 'false' }}
           suffix=-jre,onlatest=true
         tags: |
-          type=ref,event=branch
-          type=semver,pattern={{version}},value=${{ inputs.version }}
-          type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }}
-          type=semver,pattern={{major}},value=${{ inputs.version }}
-          type=raw,value=latest,enable={{is_default_branch}}
-          type=sha
+          type=semver,pattern={{version}},value=${{ inputs.ref }}
+          type=semver,pattern={{major}}.{{minor}},value=${{ inputs.ref }}
+          type=semver,pattern={{major}},value=${{ inputs.ref }},enable=${{ !startsWith(inputs.ref, 'v0.') }}
 
     - name: Build and push JRE image
       uses: docker/build-push-action@v6
@@ -133,8 +149,8 @@ jobs:
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
         platforms: linux/amd64
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+        cache-from: type=gha,scope=jre
+        cache-to: type=gha,mode=max,scope=jre
         build-args: |
           BUILDKIT_INLINE_CACHE=1
 

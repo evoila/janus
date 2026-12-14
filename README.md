@@ -37,10 +37,12 @@ Janus uses [semantic versioning](https://semver.org/). The following tags are av
 | Tag | Example | Description |
 |-----|---------|-------------|
 | `latest` | `ghcr.io/evoila/janus:latest` | Latest release |
-| `<major>` | `ghcr.io/evoila/janus:0` | Latest release within a major version |
+| `<major>` | `ghcr.io/evoila/janus:1` | Latest release within a major version (from 1.0.0 on) |
 | `<major>.<minor>` | `ghcr.io/evoila/janus:0.1` | Latest release within a minor version |
 | `<major>.<minor>.<patch>` | `ghcr.io/evoila/janus:0.1.0` | Specific release |
-| `sha-<short-sha>` | `ghcr.io/evoila/janus:sha-0257f1f` | Specific commit |
+
+Each tag also exists with a `-jre` suffix (e.g. `0.1.0-jre`) for the JVM image; the tags above are the GraalVM
+native image. Images are only built for releases, not for every commit on `main`.
 
 ## 🏗️ Architecture
 

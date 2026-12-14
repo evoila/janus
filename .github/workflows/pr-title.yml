@@ -2,8 +2,10 @@ name: PR Title
 
 # PRs are squash-merged with the PR title as the commit message, and release-please builds the version bump and
 # CHANGELOG.md from those commits, so the title has to be a Conventional Commit: feat: ..., fix: ..., deps: ...
+# pull_request, not pull_request_target: GitHub blocks the latter on public repos by default, and reading the
+# title needs no write token or secrets.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
