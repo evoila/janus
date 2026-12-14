@@ -592,7 +592,28 @@ src/
 3. Make your changes
 4. Add tests for new functionality
 5. Ensure all tests pass
-6. Submit a pull request
+6. Submit a pull request with a [Conventional Commit](https://www.conventionalcommits.org/) title
+
+### Commits and Releases
+
+Pull requests are squash-merged and the PR title becomes the commit message on `main`, so it must follow
+Conventional Commits (checked in CI):
+
+| Type | Changelog | Version bump |
+|---|---|---|
+| `feat: ...` | Features | minor |
+| `fix: ...` | Bug Fixes | patch |
+| `perf: ...` | Performance Improvements | patch |
+| `deps: ...` | Dependencies (libraries and base images that ship in the image) | patch |
+| `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | not listed | none on its own |
+
+A breaking change (`feat!: ...` or a `BREAKING CHANGE:` footer) bumps the minor version while Janus is below 1.0.0,
+the major version after that.
+
+[release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and
+its `CHANGELOG.md` entry. Merging it tags `vX.Y.Z`, publishes the GitHub release and pushes the images
+`ghcr.io/evoila/janus:X.Y.Z` and `X.Y.Z-jre`. Renovate opens its dependency updates as `deps: ...` (runtime) or
+`chore(deps): ...` (build tooling, tests, CI).
 
 ## 📄 License
 
