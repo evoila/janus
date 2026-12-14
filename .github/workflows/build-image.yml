@@ -85,7 +85,7 @@ jobs:
 
     - name: Build and push native image by digest
       id: build
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ./Dockerfile.native-build
@@ -218,7 +218,7 @@ jobs:
           type=semver,pattern={{major}},value=${{ inputs.ref }},enable=${{ !startsWith(inputs.ref, 'v0.') }}
 
     - name: Build and push JRE image
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ./Dockerfile
