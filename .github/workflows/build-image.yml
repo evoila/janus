@@ -27,7 +27,7 @@ env:
 jobs:
   check:
     name: Check Release Tag
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
     - name: Check that the ref is a release tag
       env:
@@ -113,7 +113,7 @@ jobs:
 
   merge-native:
     name: Publish Native Multi-Arch Manifest
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: build-native
     permissions:
       contents: read
@@ -180,7 +180,7 @@ jobs:
   build-jre:
     name: Build and Push JRE Image
     needs: check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: write
