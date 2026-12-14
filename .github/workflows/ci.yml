@@ -23,6 +23,7 @@ jobs:
       image-native: ${{ steps.filter.outputs.image-native }}
       dockerfile-jre: ${{ steps.filter.outputs.dockerfile-jre }}
       dockerfile-native: ${{ steps.filter.outputs.dockerfile-native }}
+      dockerfile-lint: ${{ steps.filter.outputs.dockerfile-lint }}
 
     steps:
     - name: Checkout repository
@@ -54,6 +55,33 @@ jobs:
             - 'Dockerfile'
           dockerfile-native:
             - 'Dockerfile.native-build'
+          dockerfile-lint:
+            - 'Dockerfile'
+            - 'Dockerfile.native-build'
+            - '.hadolint.yaml'
+            - '.github/workflows/ci.yml'
+
+  hadolint:
+    name: Dockerfile Lint
+    needs: changes
+    if: needs.changes.outputs.dockerfile-lint == 'true'
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Lint Dockerfile
+      uses: hadolint/hadolint-action@v3.5.0
+      with:
+        dockerfile: Dockerfile
+        config: .hadolint.yaml
+
+    - name: Lint Dockerfile.native-build
+      uses: hadolint/hadolint-action@v3.5.0
+      with:
+        dockerfile: Dockerfile.native-build
+        config: .hadolint.yaml
 
   lint:
     name: Code Style
