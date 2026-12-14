@@ -61,6 +61,7 @@ native image. Images are only built for releases, not for every commit on `main`
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `SPRING_PROFILES_ACTIVE` | `all` | Spring profile to activate (see profiles section below) |
+| `MANAGEMENT_PORT` | `9090` | Port of the actuator endpoints (health, Prometheus metrics, info, loggers) |
 | `LOKI_URL` | `http://localhost:8081` | Loki service URL |
 | `THANOS_URL` | `http://localhost:10902` | Thanos/Prometheus URL |
 | `TEMPO_URL` | `http://localhost:3100` | Tempo service URL |
@@ -441,8 +442,8 @@ thanos:
 
 4. **Test the Setup**
    ```bash
-   # Health check
-   curl http://localhost:8080/actuator/health
+   # Health check (actuator listens on the management port, MANAGEMENT_PORT, default 9090)
+   curl http://localhost:9090/actuator/health
 
    # Test query with GET (most common)
    curl "http://localhost:8080/api/v1/query?query=up" \
