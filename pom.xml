@@ -26,7 +26,6 @@
         <java.version>25</java.version>
         <spring.boot.version>4.0.2</spring.boot.version>
         <lombok.version>1.18.42</lombok.version>
-        <mockito.version>5.20.0</mockito.version>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -260,6 +259,19 @@
                 </executions>
             </plugin>
 
+            <plugin>
+                <!-- Sets ${org.mockito:mockito-core:jar} to the Mockito JAR that is actually resolved (version from the Spring Boot BOM) -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.11.0</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Surefire Plugin with Mockito Agent -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -270,7 +282,7 @@
                         @{argLine}
                         -XX:+EnableDynamicAgentLoading
                         -Xshare:off
-                        -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
+                        -javaagent:${org.mockito:mockito-core:jar}
                     </argLine>
                 </configuration>
             </plugin>
