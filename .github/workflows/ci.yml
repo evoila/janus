@@ -4,9 +4,46 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
+  # Decides which jobs below run. They are skipped through `if:` rather than a workflow-level `paths:` filter
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      image-jre: ${{ steps.filter.outputs.image-jre }}
+      image-native: ${{ steps.filter.outputs.image-native }}
+
+    steps:
+    - name: Filter changed paths
+      uses: dorny/paths-filter@v4
+      id: filter
+      with:
+        filters: |
+          code: &code
+            - 'src/**'
+            - 'pom.xml'
+            - '.mvn/**'
+            - 'mvnw'
+            - 'mvnw.cmd'
+            - '.github/workflows/ci.yml'
+          image-jre:
+            - *code
+            - 'Dockerfile'
+          image-native:
+            - *code
+            - 'Dockerfile.native-build'
+
   lint:
     name: Code Style
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
 
     steps:
@@ -31,6 +68,8 @@ jobs:
 
   test:
     name: Tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
 
     steps:
@@ -52,3 +91,49 @@ jobs:
 
     - name: Run tests
       run: ./mvnw test -q
+
+  # Images are only published on a release (build-image.yml), so a broken Dockerfile
+  # would otherwise only show up then. Built here without pushing.
+  image-jre:
+    name: Image (JRE)
+    needs: changes
+    if: needs.changes.outputs.image-jre == 'true'
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build image (no push)
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: ./Dockerfile
+        push: false
+        platforms: linux/amd64
+        cache-from: type=gha,scope=jre
+
+  image-native:
+    name: Image (Native)
+    needs: changes
+    if: needs.changes.outputs.image-native == 'true'
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build image (no push)
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: ./Dockerfile.native-build
+        push: false
+        platforms: linux/amd64
+        cache-from: type=gha,scope=native
